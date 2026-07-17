@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScribeSignAI - Live Sign Language Interpreter</title>
+    <meta name="description" content="AI-powered Sign Language Interpreter using TensorFlow CNN, Spring Boot, MySQL, and Web Speech Synthesis.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+
+    <header class="app-header">
+        <div class="brand">
+            <i class="fa-solid fa-hand-sparkles logo-icon"></i>
+            <div class="brand-text">
+                <h1>ScribeSign<span>AI</span></h1>
+                <p>Neural Edge Sign Language Interpreter</p>
+            </div>
+        </div>
+
+        <div class="status-panel">
+            <div class="status-indicator" id="java-status">
+                <span class="pulse orange"></span>
+                <span class="label">Java API: Checking...</span>
+            </div>
+            <div class="status-indicator" id="db-status">
+                <span class="pulse orange"></span>
+                <span class="label">MySQL DB: Checking...</span>
+            </div>
+            <div class="status-indicator" id="python-status">
+                <span class="pulse orange"></span>
+                <span class="label">Python AI: Checking...</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-workspace">
+        <!-- Dashboard Left Panel: Feeds -->
+        <section class="panel feed-panel" aria-labelledby="feeds-title">
+            <h2 id="feeds-title" class="sr-only">Webcam and AI Input Feeds</h2>
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-video"></i> Live Visual Capture</h3>
+                <span class="badge live-badge">WEBCAM ACTIVE</span>
+            </div>
+            
+            <div class="video-container">
+                <video id="webcam" autoplay playsinline muted></video>
+                <div class="video-overlay" id="video-overlay-msg">
+                    <i class="fa-solid fa-camera-rotate camera-prompt-icon"></i>
+                    <p>Webcam initialization required</p>
+                    <button class="btn btn-primary" id="btn-start-camera" type="button">Grant Camera Access</button>
+                </div>
+                <div class="focus-box"></div>
+            </div>
+
+            <div class="control-row">
+                <button class="btn btn-secondary" id="btn-toggle-stream" disabled type="button">
+                    <i class="fa-solid fa-pause"></i> <span id="toggle-stream-text">Pause Auto-Capture</span>
+                </button>
+                <button class="btn btn-accent" id="btn-manual-predict" disabled type="button">
+                    <i class="fa-solid fa-bolt"></i> Manual Trigger
+                </button>
+            </div>
+
+            <div class="setting-item slider-setting">
+                <label for="interval-slider"><i class="fa-solid fa-gauge-high"></i> Scan Interval: <span id="interval-val">500</span>ms</label>
+                <input type="range" id="interval-slider" min="200" max="2000" step="100" value="500">
+            </div>
+        </section>
+
+        <!-- Dashboard Middle Panel: Live AI Processing -->
+        <section class="panel ai-panel" aria-labelledby="ai-title">
+            <h2 id="ai-title" class="sr-only">AI Prediction Dashboard</h2>
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-microchip"></i> OpenCV Preprocessing & CNN</h3>
+                <span class="badge processed-badge">WHAT THE AI SEES</span>
+            </div>
+
+            <div class="cv-canvas-container">
+                <canvas id="cv-preview" width="64" height="64"></canvas>
+                <div class="prediction-hud">
+                    <div class="hud-label">CLASSIFIED SIGN</div>
+                    <div class="hud-value" id="hud-predicted-letter">-</div>
+                    <div class="hud-bar-container">
+                        <div class="hud-bar" id="hud-confidence-bar" style="width: 0%;"></div>
+                    </div>
+                    <div class="hud-confidence" id="hud-predicted-confidence">CONFIDENCE: 0%</div>
+                </div>
+            </div>
+
+            <div class="train-alert-box" id="retrain-notify-box">
+                <p><i class="fa-solid fa-circle-info"></i> Notice: Gestures are evaluated via neural contour matches.</p>
+                <button class="btn btn-small btn-outline" id="btn-retrain-backend" type="button">
+                    <i class="fa-solid fa-dumbbell"></i> Retrain Model
+                </button>
+            </div>
+        </section>
+
+        <!-- Dashboard Right Panel: Gesture Reference Checklist -->
+        <section class="panel guide-panel" aria-labelledby="guide-title">
+            <h2 id="guide-title" class="sr-only">Hand Gesture Reference</h2>
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-book-open"></i> Gesture Reference Guide</h3>
+            </div>
+            
+            <div class="guide-scrollable">
+                <div class="guide-card">
+                    <div class="guide-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='30' fill='none' stroke='%2338bdf8' stroke-width='4'/></svg>" alt="Fist Outline"></div>
+                    <div class="guide-details">
+                        <h4>Sign "A" (Fist)</h4>
+                        <p>Keep your fingers closed. Make a standard rounded fist shape directly in front of the camera.</p>
+                    </div>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='75' r='18' fill='none' stroke='%2338bdf8' stroke-width='4'/><line x1='34' y1='75' x2='34' y2='30' stroke='%2338bdf8' stroke-width='4'/><line x1='45' y1='75' x2='45' y2='20' stroke='%2338bdf8' stroke-width='4'/><line x1='56' y1='75' x2='56' y2='15' stroke='%2338bdf8' stroke-width='4'/><line x1='67' y1='75' x2='67' y2='20' stroke='%2338bdf8' stroke-width='4'/><line x1='78' y1='75' x2='78' y2='30' stroke='%2338bdf8' stroke-width='4'/></svg>" alt="Flat Hand Outline"></div>
+                    <div class="guide-details">
+                        <h4>Sign "B" (Flat Hand)</h4>
+                        <p>Spread all 5 fingers straight up vertically above your palm with space in between.</p>
+                    </div>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M70,30 A25,25 0 0,0 70,70' fill='none' stroke='%2338bdf8' stroke-width='4'/></svg>" alt="C Shape"></div>
+                    <div class="guide-details">
+                        <h4>Sign "C" (Curved Hand)</h4>
+                        <p>Form a curved semi-circle cup shape facing leftwards with your hand profile.</p>
+                    </div>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='46' cy='75' r='16' fill='none' stroke='%2338bdf8' stroke-width='4'/><line x1='38' y1='75' x2='50' y2='40' stroke='%2338bdf8' stroke-width='4'/><line x1='46' y1='75' x2='62' y2='30' stroke='%2338bdf8' stroke-width='4'/><line x1='54' y1='75' x2='74' y2='35' stroke='%2338bdf8' stroke-width='4'/><line x1='62' y1='75' x2='86' y2='45' stroke='%2338bdf8' stroke-width='4'/></svg>" alt="Slanted Hand Outline"></div>
+                    <div class="guide-details">
+                        <h4>Sign "Hello" (Waving Hand)</h4>
+                        <p>Open your hand flat and tilt your palm + fingers diagonally outwards as if waving Hello.</p>
+                    </div>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='50' rx='28' ry='9' transform='rotate(-45 50 50)' fill='none' stroke='%2338bdf8' stroke-width='4'/></svg>" alt="Tilted Ellipse"></div>
+                    <div class="guide-details">
+                        <h4>Sign "Thank You" (Flat/Tilted)</h4>
+                        <p>Model a flat blade-hand slanted sharply downwards at 45 degrees simulating a thank you bow gesture.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sentence Builder, Voice Settings & DB History Log -->
+    <div class="app-dashboard-foot">
+        <!-- Sentence Builder Panel -->
+        <section class="panel text-builder-panel" aria-labelledby="builder-title">
+            <h2 id="builder-title" class="sr-only">Sentence Builder</h2>
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-closed-captioning"></i> Interpreter Sentence Builder</h3>
+                <div class="builder-status">
+                    <label for="auto-space-check"><input type="checkbox" id="auto-space-check" checked> Auto Space</label>
+                </div>
+            </div>
+            
+            <div class="textarea-container">
+                <textarea id="sentence-output" placeholder="Constructed text will appear here..."></textarea>
+                <div class="character-overlay" id="last-added-char" title="Last character added"></div>
+            </div>
+
+            <div class="builder-actions">
+                <button class="btn btn-secondary" id="btn-backspace" title="Backspace" type="button">
+                    <i class="fa-solid fa-backspace"></i> Correct
+                </button>
+                <button class="btn btn-secondary" id="btn-space" title="Add Space" type="button">
+                    <i class="fa-solid fa-arrows-left-right"></i> Space
+                </button>
+                <button class="btn btn-danger" id="btn-clear-sentence" title="Clear All" type="button">
+                    <i class="fa-solid fa-trash-can"></i> WIPE
+                </button>
+                <button class="btn btn-secondary" id="btn-copy-sentence" title="Copy to Clipboard" type="button">
+                    <i class="fa-solid fa-copy"></i>
+                </button>
+                
+                <div class="speak-unit">
+                    <button class="btn btn-primary btn-speak" id="btn-speak-sentence" type="button">
+                        <i class="fa-solid fa-volume-high"></i> Play Speech
+                    </button>
+                </div>
+            </div>
+
+            <!-- Voice settings -->
+            <div class="voice-settings border-top">
+                <div class="voice-settings-grid">
+                    <div class="setting-item selector-setting">
+                        <label for="voice-select"><i class="fa-solid fa-flag"></i> Voice:</label>
+                        <select id="voice-select">
+                            <option value="">Default browser voice</option>
+                        </select>
+                    </div>
+                    <div class="setting-item slider-setting">
+                        <label for="rate-slider"><i class="fa-solid fa-gauge"></i> Speed: <span id="rate-val">1.0</span>x</label>
+                        <input type="range" id="rate-slider" min="0.5" max="2" step="0.1" value="1.0">
+                    </div>
+                    <div class="setting-item slider-setting">
+                        <label for="pitch-slider"><i class="fa-solid fa-music"></i> Tone: <span id="pitch-val">1.0</span></label>
+                        <input type="range" id="pitch-slider" min="0.5" max="2" step="0.1" value="1.0">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MySQL Database Log Panel -->
+        <section class="panel mysql-history-panel" aria-labelledby="history-title">
+            <h2 id="history-title" class="sr-only">Database History Logger</h2>
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-database"></i> MySQL Session Registry Logs</h3>
+                <button class="btn btn-small btn-danger" id="btn-clear-db" type="button"> WIPE DB LOGS</button>
+            </div>
+            
+            <div class="table-container">
+                <table class="db-log-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Prediction</th>
+                            <th scope="col">Confidence</th>
+                            <th scope="col">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="db-logs-tbody">
+                        <tr>
+                            <td colspan="4" class="empty-state">No database records located.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Hidden canvas utilized to snap webcam frames to base64 -->
+    <canvas id="snapshot-canvas" width="320" height="240" style="display:none;"></canvas>
+
+    <footer class="app-footer">
+        <p>&copy; 2026 ScribeSignAI - Engineered with Spring Boot, TensorFlow and OpenCV</p>
+    </footer>
+
+    <!-- App JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
